@@ -135,6 +135,8 @@ footer .env{font-size:17px;line-height:1.3;margin-top:-6px;color:var(--blanco)}
 .mn-ent .ubi{display:block;font-size:13.5px;margin-top:7px;line-height:1.25}.mn-ent .ubi[hidden]{display:none}
 .mn-ent button.on{background:var(--cafe);color:var(--beige)}
 .mn-ent .cu{margin-top:8px}
+.it-ask{font-size:13.5px;font-weight:700;color:var(--rojo);margin-top:4px;text-decoration:underline;text-underline-offset:2px;justify-self:start;padding:4px 0}
+.it.off .it-ask{opacity:1}
 .it-top{font-size:13px;line-height:1.25;margin-top:4px;color:var(--rojo);font-weight:500}.it-top[hidden]{display:none}
 .qty .plus:disabled{opacity:.3;cursor:default}
 .mn-ent.need{animation:sh .4s}.mn-ent.need span{color:var(--rojo)}
@@ -172,7 +174,7 @@ const money=n=>'$'+n.toLocaleString('es-MX');
 const body=document.getElementById('mn-body');
 const pinta=()=>{body.innerHTML=M.map(s=>`<div class="mn-sec" id="${s.id}"><h3>${s.t}</h3>${s.n?`<p class="mn-note">${s.n}</p>`:''}${s.items.map((it,i)=>{
  const [n,p,pr,tg,iv]=it,v=stk(iv),ag=!tg&&(AGO.includes(iv)||(v!=null&&v<=0)),ul=!tg&&!ag&&v!=null&&v<=3,tag=tg||(ag?'agotado':ul?'últimas bolsas':''),off=!!tag&&tag!=='nuevo'&&tag!=='últimas bolsas',k=key(s.id,i);
- return `<div class="it${off?' off':''}"><span class="it-tx"><span class="it-n">${n}</span><span class="it-sub"><span class="it-pr">${money(pr)}</span>${p?`<span class="it-p">${p}</span>`:''}</span>${tag?`<span class="it-tag${off?' no':''}">${tag}</span>`:''}<span class="it-top" data-t="${k}" hidden>son las últimas para hoy · para otro día te preparamos más</span></span>${off?'':`<span class="qty" data-k="${k}"><button class="minus" type="button" aria-label="quitar ${n}" hidden>−</button><span class="q" hidden>0</span><button class="plus" type="button" aria-label="agregar ${n}">+</button></span>`}</div>`;}).join('')}</div>`).join('')+'<p class="mn-env">envío a domicilio con costo adicional</p>';for(const k in Q)Q[k]=0;};pinta();
+ return `<div class="it${off?' off':''}"><span class="it-tx"><span class="it-n">${n}</span><span class="it-sub"><span class="it-pr">${money(pr)}</span>${p?`<span class="it-p">${p}</span>`:''}</span>${tag?`<span class="it-tag${off?' no':''}">${tag}</span>`:''}${ag?`<a class="it-ask" target="_blank" rel="noopener" href="https://wa.me/529901018260?text=${encodeURIComponent('hola, ¿tendrán '+n+(p?' ('+p+')':'')+' para otro día? ⭐')}">¿lo quieres para otro día? pregúntanos →</a>`:''}<span class="it-top" data-t="${k}" hidden>son las últimas para hoy · para otro día te preparamos más</span></span>${off?'':`<span class="qty" data-k="${k}"><button class="minus" type="button" aria-label="quitar ${n}" hidden>−</button><span class="q" hidden>0</span><button class="plus" type="button" aria-label="agregar ${n}">+</button></span>`}</div>`;}).join('')}</div>`).join('')+'<p class="mn-env">envío a domicilio con costo adicional</p>';for(const k in Q)Q[k]=0;};pinta();
 fetch('disponible.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.agotados)){AGO=d.agotados;STK=d.stock||{};pinta();upd();}}).catch(()=>{});
 const find=k=>{const [a,b,c]=k.split('-');const s=M.find(x=>x.id===a+'-'+b);return s.items[+c];};
 const upd=()=>{let n=0,tot=0,lines=[];for(const k in Q){if(!Q[k])continue;const [nm,p,pr]=find(k);n+=Q[k];tot+=Q[k]*pr;lines.push(`• ${Q[k]} ${nm}${p?' ('+p+')':''}: ${money(Q[k]*pr)}`);}
