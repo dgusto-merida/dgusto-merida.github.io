@@ -137,6 +137,9 @@ footer .env{font-size:17px;line-height:1.3;margin-top:-6px;color:var(--blanco)}
 .mn-ent .cu{margin-top:8px}
 .it-ask{font-size:13.5px;font-weight:700;color:var(--rojo);margin-top:4px;text-decoration:underline;text-underline-offset:2px;justify-self:start;padding:4px 0}
 .it.off .it-ask{opacity:1}
+.qty .pbtn{width:auto;height:auto;border-radius:99px;padding:8px 12px;font:700 13px/1.15 Poppins,sans-serif;background:var(--rojo);color:var(--blanco);max-width:110px}
+.qty .pbtn[hidden],.qty .plus[hidden]{display:none}
+.it.pre .it-n{opacity:.85}
 .it-top{font-size:13px;line-height:1.25;margin-top:4px;color:var(--rojo);font-weight:500}.it-top[hidden]{display:none}
 .qty .plus:disabled{opacity:.3;cursor:default}
 .mn-ent.need{animation:sh .4s}.mn-ent.need span{color:var(--rojo)}
@@ -169,24 +172,26 @@ const M=[
 ];
 const Q={};let E='',W='hoy';let AGO=[],STK={};
 const stk=iv=>STK[iv]!=null?+STK[iv]:null;
-const cap=k=>{const iv=find(k)[4],v=stk(iv);return W==='hoy'&&v!=null?Math.max(0,v):Infinity;};const key=(s,i)=>s+'-'+i;
+const isPre=it=>!it[3]&&(AGO.includes(it[4])||(stk(it[4])!=null&&stk(it[4])<=0));
+const cap=k=>{const it=find(k),v=stk(it[4]);if(isPre(it))return Infinity;return W==='hoy'&&v!=null?Math.max(0,v):Infinity;};const key=(s,i)=>s+'-'+i;
 const money=n=>'$'+n.toLocaleString('es-MX');
 const body=document.getElementById('mn-body');
 const pinta=()=>{body.innerHTML=M.map(s=>`<div class="mn-sec" id="${s.id}"><h3>${s.t}</h3>${s.n?`<p class="mn-note">${s.n}</p>`:''}${s.items.map((it,i)=>{
- const [n,p,pr,tg,iv]=it,v=stk(iv),ag=!tg&&(AGO.includes(iv)||(v!=null&&v<=0)),ul=!tg&&!ag&&v!=null&&v<=3,tag=tg||(ag?'agotado':ul?'últimas bolsas':''),off=!!tag&&tag!=='nuevo'&&tag!=='últimas bolsas',k=key(s.id,i);
- return `<div class="it${off?' off':''}"><span class="it-tx"><span class="it-n">${n}</span><span class="it-sub"><span class="it-pr">${money(pr)}</span>${p?`<span class="it-p">${p}</span>`:''}</span>${tag?`<span class="it-tag${off?' no':''}">${tag}</span>`:''}${ag?`<a class="it-ask" target="_blank" rel="noopener" href="https://wa.me/529901018260?text=${encodeURIComponent('hola, ¿tendrán '+n+(p?' ('+p+')':'')+' para otro día? ⭐')}">¿lo quieres para otro día? pregúntanos →</a>`:''}<span class="it-top" data-t="${k}" hidden>son las últimas para hoy · para otro día te preparamos más</span></span>${off?'':`<span class="qty" data-k="${k}"><button class="minus" type="button" aria-label="quitar ${n}" hidden>−</button><span class="q" hidden>0</span><button class="plus" type="button" aria-label="agregar ${n}">+</button></span>`}</div>`;}).join('')}</div>`).join('')+'<p class="mn-env">envío a domicilio con costo adicional</p>';for(const k in Q)Q[k]=0;};pinta();
+ const [n,p,pr,tg,iv]=it,v=stk(iv),ag=!tg&&(AGO.includes(iv)||(v!=null&&v<=0)),ul=!tg&&!ag&&v!=null&&v<=3,tag=tg||(ag?'agotado hoy':ul?'últimas bolsas':''),off=!!tag&&tag!=='nuevo'&&tag!=='últimas bolsas'&&!ag,k=key(s.id,i);
+ return `<div class="it${off?' off':''}${ag?' pre':''}"><span class="it-tx"><span class="it-n">${n}</span><span class="it-sub"><span class="it-pr">${money(pr)}</span>${p?`<span class="it-p">${p}</span>`:''}</span>${tag?`<span class="it-tag${off||ag?' no':''}">${tag}</span>`:''}<span class="it-top" data-t="${k}" hidden>${ag?'te lo preparamos para otro día · te confirmamos la fecha por whatsapp':'son las últimas para hoy · para otro día te preparamos más'}</span></span>${off?'':`<span class="qty" data-k="${k}"><button class="minus" type="button" aria-label="quitar ${n}" hidden>−</button><span class="q" hidden>0</span><button class="plus" type="button" aria-label="agregar ${n}"${ag?' hidden':''}>+</button>${ag?`<button class="pbtn plus" type="button">pedir para otro día</button>`:''}</span>`}</div>`;}).join('')}</div>`).join('')+'<p class="mn-env">envío a domicilio con costo adicional</p>';for(const k in Q)Q[k]=0;};pinta();
 fetch('disponible.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.agotados)){AGO=d.agotados;STK=d.stock||{};pinta();upd();}}).catch(()=>{});
 const find=k=>{const [a,b,c]=k.split('-');const s=M.find(x=>x.id===a+'-'+b);return s.items[+c];};
-const upd=()=>{let n=0,tot=0,lines=[];for(const k in Q){if(!Q[k])continue;const [nm,p,pr]=find(k);n+=Q[k];tot+=Q[k]*pr;lines.push(`• ${Q[k]} ${nm}${p?' ('+p+')':''}: ${money(Q[k]*pr)}`);}
+const upd=()=>{let n=0,tot=0,lines=[],pl=[];for(const k in Q){if(!Q[k])continue;const it=find(k),[nm,p,pr]=it;n+=Q[k];tot+=Q[k]*pr;(isPre(it)?pl:lines).push(`• ${Q[k]} ${nm}${p?' ('+p+')':''}: ${money(Q[k]*pr)}`);}
+ const body2=(lines.length?lines.join('\n'):'')+(pl.length?(lines.length?'\n\n':'')+'para otro día (¿me confirmas cuándo?):\n'+pl.join('\n'):'');
  const a=document.getElementById('mn-send');
  const ent=E==='dom'?'entrega: a domicilio (¿me cotizas el envío?)\nahorita te comparto mi ubicación 📍':E==='rec'?'entrega: paso a recoger a la tienda':'';
  const para=W==='hoy'?'para: hoy':'para: otro día (te digo cuándo)';
- const msg=n?`hola, me gustaría hacer un pedido ⭐\n\n${lines.join('\n')}\n\n*total: ${money(tot)}*${ent?'\n'+ent:''}\n${para}`:'hola, me gustaría hacer un pedido ⭐';
+ const msg=n?`hola, me gustaría hacer un pedido ⭐\n\n${body2}\n\n*total: ${money(tot)}*${ent?'\n'+ent:''}${lines.length?'\n'+para:''}`:'hola, me gustaría hacer un pedido ⭐';
  document.getElementById('mn-ent').hidden=!n;
  a.href='https://wa.me/529901018260?text='+encodeURIComponent(msg);
  a.classList.toggle('empty',!n);
  a.innerHTML=n?`<b>enviar pedido por whatsapp</b><span>${n} producto${n>1?'s':''} · ${money(tot)}</span>`:`<b>hacer mi pedido por whatsapp</b><span>toca + para armar tu pedido</span>`;};
-const ref=k=>{const w=body.querySelector(`.qty[data-k="${k}"]`);if(!w)return;const c=cap(k);if((Q[k]||0)>c)Q[k]=c;const q=Q[k]||0;w.querySelector('.q').textContent=q;w.querySelector('.q').hidden=w.querySelector('.minus').hidden=!q;const pl=w.querySelector('.plus');pl.disabled=q>=c;const t=body.querySelector(`[data-t="${k}"]`);if(t)t.hidden=!(q>0&&q>=c);};
+const ref=k=>{const w=body.querySelector(`.qty[data-k="${k}"]`);if(!w)return;const c=cap(k);if((Q[k]||0)>c)Q[k]=c;const q=Q[k]||0;w.querySelector('.q').textContent=q;w.querySelector('.q').hidden=w.querySelector('.minus').hidden=!q;const pre=isPre(find(k)),pls=w.querySelectorAll('.plus');pls.forEach(x=>x.disabled=q>=c);if(pre){w.querySelector('.plus:not(.pbtn)').hidden=!q;w.querySelector('.pbtn').hidden=!!q;}const t=body.querySelector(`[data-t="${k}"]`);if(t)t.hidden=pre?!q:!(q>0&&q>=c);};
 const refAll=()=>{body.querySelectorAll('.qty').forEach(w=>ref(w.dataset.k));};
 body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const w=b.closest('.qty');if(!w)return;const k=w.dataset.k;const up=b.classList.contains('plus');if(up&&(Q[k]||0)>=cap(k))return;Q[k]=Math.max(0,(Q[k]||0)+(up?1:-1));ref(k);upd();});
 document.querySelectorAll('.mn-tabs a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.getElementById(a.dataset.go).scrollIntoView({behavior:'smooth'});}));
