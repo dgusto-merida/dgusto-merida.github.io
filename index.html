@@ -134,9 +134,12 @@ footer .env{font-size:17px;line-height:1.3;margin-top:-6px;color:var(--blanco)}
 .mn-ent button{border:2px solid var(--cafe);background:transparent;color:var(--cafe);border-radius:99px;font:700 15px Poppins,sans-serif;min-height:42px;cursor:pointer}
 .mn-ent .ubi{display:block;font-size:13.5px;margin-top:7px;line-height:1.25}.mn-ent .ubi[hidden]{display:none}
 .mn-ent button.on{background:var(--cafe);color:var(--beige)}
+.mn-ent .cu{margin-top:8px}
+.it-top{font-size:13px;line-height:1.25;margin-top:4px;color:var(--rojo);font-weight:500}.it-top[hidden]{display:none}
+.qty .plus:disabled{opacity:.3;cursor:default}
 .mn-ent.need{animation:sh .4s}.mn-ent.need span{color:var(--rojo)}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.mn-body{padding-bottom:230px}
+.mn-body{padding-bottom:320px}
 .mn-env{text-align:center;font-size:14px;margin:18px 0 0;opacity:.75}
 </style>
 <div class="mn-top"><div class="mn-in">
@@ -145,7 +148,7 @@ footer .env{font-size:17px;line-height:1.3;margin-top:-6px;color:var(--blanco)}
 <nav class="mn-tabs"><a href="#" data-go="sec-cong">congelados</a><a href="#" data-go="sec-bot">botanas</a></nav>
 </div></div>
 <div class="mn-body mn-in" id="mn-body"></div>
-<div class="mn-bar"><div class="mn-ent" id="mn-ent" hidden><span>¿cómo lo quieres?</span><div><button type="button" data-e="dom">🛵 a domicilio</button><button type="button" data-e="rec">🏠 paso a recoger</button></div><small class="ubi" id="mn-ubi" hidden>después de enviar, compártenos tu ubicación por whatsapp 📍</small></div><a class="mn-send empty" id="mn-send" target="_blank" rel="noopener"></a></div>
+<div class="mn-bar"><div class="mn-ent" id="mn-ent" hidden><span>¿cómo lo quieres?</span><div><button type="button" data-e="dom">🛵 a domicilio</button><button type="button" data-e="rec">🏠 paso a recoger</button></div><span class="cu">¿para cuándo?</span><div class="w2"><button type="button" data-w="hoy" class="on">hoy</button><button type="button" data-w="otro">otro día</button></div><small class="ubi" id="mn-ubi" hidden>después de enviar, compártenos tu ubicación por whatsapp 📍</small></div><a class="mn-send empty" id="mn-send" target="_blank" rel="noopener"></a></div>
 </section>
 <script>
 {
@@ -162,29 +165,33 @@ const M=[
   ['hummus','400 g',130,'',25],['tapenade','400 g',160,'',26],['labne','',130,'',57],['berenjena','',140,'',58],['dip de kefir','',130,'',66],
   ['crema de cacahuate','',120,'',28],['pan árabe','',80,'',59],['pan kaak','',85,'',63],['manaish','',50,'',60]]}
 ];
-const Q={};let E='';let AGO=[];const key=(s,i)=>s+'-'+i;
+const Q={};let E='',W='hoy';let AGO=[],STK={};
+const stk=iv=>STK[iv]!=null?+STK[iv]:null;
+const cap=k=>{const iv=find(k)[4],v=stk(iv);return W==='hoy'&&v!=null?Math.max(0,v):Infinity;};const key=(s,i)=>s+'-'+i;
 const money=n=>'$'+n.toLocaleString('es-MX');
 const body=document.getElementById('mn-body');
 const pinta=()=>{body.innerHTML=M.map(s=>`<div class="mn-sec" id="${s.id}"><h3>${s.t}</h3>${s.n?`<p class="mn-note">${s.n}</p>`:''}${s.items.map((it,i)=>{
- const [n,p,pr,tg,iv]=it,ag=AGO.includes(iv)&&!tg,tag=tg||(ag?'agotado':''),off=!!tag&&tag!=='nuevo',k=key(s.id,i);
- return `<div class="it${off?' off':''}"><span class="it-tx"><span class="it-n">${n}</span><span class="it-sub"><span class="it-pr">${money(pr)}</span>${p?`<span class="it-p">${p}</span>`:''}</span>${tag?`<span class="it-tag${off?' no':''}">${tag}</span>`:''}</span>${off?'':`<span class="qty" data-k="${k}"><button class="minus" type="button" aria-label="quitar ${n}" hidden>−</button><span class="q" hidden>0</span><button class="plus" type="button" aria-label="agregar ${n}">+</button></span>`}</div>`;}).join('')}</div>`).join('')+'<p class="mn-env">envío a domicilio con costo adicional</p>';for(const k in Q)Q[k]=0;};pinta();
-fetch('disponible.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.agotados)){AGO=d.agotados;pinta();upd();}}).catch(()=>{});
+ const [n,p,pr,tg,iv]=it,v=stk(iv),ag=!tg&&(AGO.includes(iv)||(v!=null&&v<=0)),ul=!tg&&!ag&&v!=null&&v<=3,tag=tg||(ag?'agotado':ul?'últimas bolsas':''),off=!!tag&&tag!=='nuevo'&&tag!=='últimas bolsas',k=key(s.id,i);
+ return `<div class="it${off?' off':''}"><span class="it-tx"><span class="it-n">${n}</span><span class="it-sub"><span class="it-pr">${money(pr)}</span>${p?`<span class="it-p">${p}</span>`:''}</span>${tag?`<span class="it-tag${off?' no':''}">${tag}</span>`:''}<span class="it-top" data-t="${k}" hidden>son las últimas para hoy · para otro día te preparamos más</span></span>${off?'':`<span class="qty" data-k="${k}"><button class="minus" type="button" aria-label="quitar ${n}" hidden>−</button><span class="q" hidden>0</span><button class="plus" type="button" aria-label="agregar ${n}">+</button></span>`}</div>`;}).join('')}</div>`).join('')+'<p class="mn-env">envío a domicilio con costo adicional</p>';for(const k in Q)Q[k]=0;};pinta();
+fetch('disponible.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.agotados)){AGO=d.agotados;STK=d.stock||{};pinta();upd();}}).catch(()=>{});
 const find=k=>{const [a,b,c]=k.split('-');const s=M.find(x=>x.id===a+'-'+b);return s.items[+c];};
 const upd=()=>{let n=0,tot=0,lines=[];for(const k in Q){if(!Q[k])continue;const [nm,p,pr]=find(k);n+=Q[k];tot+=Q[k]*pr;lines.push(`• ${Q[k]} ${nm}${p?' ('+p+')':''}: ${money(Q[k]*pr)}`);}
  const a=document.getElementById('mn-send');
  const ent=E==='dom'?'entrega: a domicilio (¿me cotizas el envío?)\nahorita te comparto mi ubicación 📍':E==='rec'?'entrega: paso a recoger a la tienda':'';
- const msg=n?`hola, me gustaría hacer un pedido ⭐\n\n${lines.join('\n')}\n\n*total: ${money(tot)}*${ent?'\n'+ent:''}`:'hola, me gustaría hacer un pedido ⭐';
+ const para=W==='hoy'?'para: hoy':'para: otro día (te digo cuándo)';
+ const msg=n?`hola, me gustaría hacer un pedido ⭐\n\n${lines.join('\n')}\n\n*total: ${money(tot)}*${ent?'\n'+ent:''}\n${para}`:'hola, me gustaría hacer un pedido ⭐';
  document.getElementById('mn-ent').hidden=!n;
  a.href='https://wa.me/529901018260?text='+encodeURIComponent(msg);
  a.classList.toggle('empty',!n);
  a.innerHTML=n?`<b>enviar pedido por whatsapp</b><span>${n} producto${n>1?'s':''} · ${money(tot)}</span>`:`<b>hacer mi pedido por whatsapp</b><span>toca + para armar tu pedido</span>`;};
-body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const w=b.closest('.qty'),k=w.dataset.k;Q[k]=Math.max(0,(Q[k]||0)+(b.classList.contains('plus')?1:-1));
- w.querySelector('.q').textContent=Q[k];w.querySelector('.q').hidden=w.querySelector('.minus').hidden=!Q[k];upd();});
+const ref=k=>{const w=body.querySelector(`.qty[data-k="${k}"]`);if(!w)return;const c=cap(k);if((Q[k]||0)>c)Q[k]=c;const q=Q[k]||0;w.querySelector('.q').textContent=q;w.querySelector('.q').hidden=w.querySelector('.minus').hidden=!q;const pl=w.querySelector('.plus');pl.disabled=q>=c;const t=body.querySelector(`[data-t="${k}"]`);if(t)t.hidden=!(q>0&&q>=c);};
+const refAll=()=>{body.querySelectorAll('.qty').forEach(w=>ref(w.dataset.k));};
+body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const w=b.closest('.qty');if(!w)return;const k=w.dataset.k;const up=b.classList.contains('plus');if(up&&(Q[k]||0)>=cap(k))return;Q[k]=Math.max(0,(Q[k]||0)+(up?1:-1));ref(k);upd();});
 document.querySelectorAll('.mn-tabs a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.getElementById(a.dataset.go).scrollIntoView({behavior:'smooth'});}));
 const mn=document.getElementById('menu');
 const sync=()=>{const on=location.hash==='#menu';mn.hidden=!on;document.body.style.overflow=on?'hidden':'';if(on)mn.scrollTop=0;};
 addEventListener('hashchange',sync);sync();upd();
-document.getElementById('mn-ent').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;E=b.dataset.e;document.getElementById('mn-ubi').hidden=E!=='dom';document.querySelectorAll('.mn-ent button').forEach(x=>x.classList.toggle('on',x===b));const w=document.getElementById('mn-ent');w.classList.remove('need');w.querySelector('span').textContent='¿cómo lo quieres?';upd();});
+document.getElementById('mn-ent').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w){W=b.dataset.w;document.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('on',x===b));refAll();upd();return;}E=b.dataset.e;document.getElementById('mn-ubi').hidden=E!=='dom';document.querySelectorAll('[data-e]').forEach(x=>x.classList.toggle('on',x===b));const w=document.getElementById('mn-ent');w.classList.remove('need');w.querySelector('span').textContent='¿cómo lo quieres?';upd();});
 document.getElementById('mn-send').addEventListener('click',e=>{const w=document.getElementById('mn-ent');if(!w.hidden&&!E){e.preventDefault();w.querySelector('span').textContent='elige cómo lo quieres 👇';w.classList.remove('need');void w.offsetWidth;w.classList.add('need');}});
 document.querySelector('.menu').addEventListener('click',e=>{e.preventDefault();location.hash='menu';});
 }
