@@ -111,6 +111,8 @@ footer .env{font-size:17px;line-height:1.3;margin-top:-6px;color:var(--blanco)}
 .mn-body{padding:8px 16px 130px}
 .mn-sec{scroll-margin-top:120px}
 .mn-sec h3{font-size:24px;margin:22px 0 4px;color:var(--rojo)}
+.mn-prep{background:var(--blanco);border-radius:14px;padding:8px 12px;margin:2px 0 8px;display:grid;gap:1px;text-align:center;box-shadow:0 1px 4px rgba(61,22,4,.08)}
+.mn-prep b{font-size:14.5px}.mn-prep span{font-size:13.5px;line-height:1.3;opacity:.85}
 .mn-note{font-size:14px;margin:0 0 8px;opacity:.75}
 .it{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(61,22,4,.14)}
 .it-ph{width:64px;height:64px;border-radius:14px;object-fit:cover;flex:none;background:#d3c8ac}
@@ -185,7 +187,7 @@ const isPre=it=>!it[3]&&(AGO.includes(it[4])||FAG.includes(it[4])||(stk(it[4])!=
 const cap=k=>{const it=find(k),v=stk(it[4]);if(isPre(it))return Infinity;return W==='hoy'&&v!=null?Math.max(0,v):Infinity;};const key=(s,i)=>s+'-'+i;
 const money=n=>'$'+n.toLocaleString('es-MX');
 const body=document.getElementById('mn-body');
-const pinta=()=>{body.innerHTML=M.map(s=>`<div class="mn-sec" id="${s.id}"><h3>${s.t}</h3>${s.n?`<p class="mn-note">${s.n}</p>`:''}${s.items.map((it,i)=>{
+const pinta=()=>{body.innerHTML=M.map(s=>`<div class="mn-sec" id="${s.id}"><h3>${s.t}</h3>${s.n?`<p class="mn-note">${s.n}</p>`:''}${s.id==='sec-cong'?'<div class="mn-prep"><b>¿cómo se prepara?</b><span>sumerge la bolsa cerrada en agua caliente<br>10–15 min. ¡y listo!</span></div>':''}${s.items.map((it,i)=>{
  const [n,p,pr,tg,iv]=it,v=stk(iv),ag=!tg&&(AGO.includes(iv)||FAG.includes(iv)||(v!=null&&v<=0)),ul=!tg&&!ag&&v!=null&&v<=3,tag=tg||(ag?'agotado hoy':ul?(s.id==='sec-bot'?'últimas piezas':'últimas bolsas'):''),off=!!tag&&tag!=='nuevo'&&!ul&&!ag,k=key(s.id,i);
  return `<div class="it${off?' off':''}${ag?' pre':''}"><span class="it-tx"><span class="it-n">${n}</span><span class="it-sub"><span class="it-pr">${money(pr)}</span>${p?`<span class="it-p">${p}</span>`:''}</span>${tag?`<span class="it-tag${off||ag?' no':''}">${tag}</span>`:''}<span class="it-top" data-t="${k}" hidden>${ag?'te lo preparamos para otro día<br>te confirmamos la fecha':'son las últimas para hoy · para otro día te preparamos más'}</span></span>${off?'':`<span class="qty" data-k="${k}"><button class="minus" type="button" aria-label="quitar ${n}" hidden>−</button><span class="q" hidden>0</span><button class="plus" type="button" aria-label="agregar ${n}"${ag?' hidden':''}>+</button>${ag?`<button class="pbtn plus" type="button">pedir para otro día</button>`:''}</span>`}</div>`;}).join('')}</div>`).join('')+'<p class="mn-env">envío a domicilio con costo adicional</p>';};pinta();
 fetch('disponible.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.agotados)){AGO=d.agotados;STK=d.stock||{};pinta();refAll();upd();}}).catch(()=>{});
